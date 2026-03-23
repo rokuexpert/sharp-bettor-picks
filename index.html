@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sharp Bettor NBA — Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0a;
+      --bg2: #111111;
+      --bg3: #1a1a1a;
+      --border: rgba(255,255,255,0.08);
+      --border2: rgba(255,255,255,0.14);
+      --text: #f0f0f0;
+      --text2: #888;
+      --text3: #555;
+      --green: #4ade80;
+      --green-bg: rgba(74,222,128,0.08);
+      --red: #f87171;
+      --red-bg: rgba(248,113,113,0.08);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251,191,36,0.08);
+      --accent: #e8e8e8;
+      --mono: 'DM Mono', monospace;
+      --sans: 'DM Sans', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 0.5px solid var(--border);
+    }
+
+    .header-left h1 {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 500;
+      letter-spacing: -0.5px;
+      color: var(--accent);
+    }
+
+    .header-left p {
+      font-size: 12px;
+      color: var(--text3);
+      margin-top: 4px;
+      font-family: var(--mono);
+    }
+
+    .header-right {
+      font-size: 11px;
+      color: var(--text3);
+      font-family: var(--mono);
+      text-align: right;
+    }
+
+    /* Metrics */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 700px) {
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .metrics .metric:last-child { grid-column: span 2; }
+    }
+
+    .metric {
+      background: var(--bg2);
+      border: 0.5px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      color: var(--text3);
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .metric-value {
+      font-size: 26px;
+      font-weight: 300;
+      font-family: var(--mono);
+      color: var(--accent);
+    }
+
+    .metric-value.green { color: var(--green); }
+    .metric-value.red { color: var(--red); }
+
+    /* Chart */
+    .section {
+      margin-bottom: 2rem;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 1rem;
+    }
+
+    .chart-wrap {
+      background: var(--bg2);
+      border: 0.5px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+    }
+
+    .chart-container {
+      position: relative;
+      width: 100%;
+      height: 180px;
+    }
+
+    /* Filters */
+    .picks-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      font-size: 11px;
+      font-family: var(--mono);
+      padding: 4px 12px;
+      border-radius: 6px;
+      border: 0.5px solid var(--border);
+      background: transparent;
+      color: var(--text2);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .filter-btn:hover { border-color: var(--border2); color: var(--text); }
+
+    .filter-btn.active {
+      background: rgba(255,255,255,0.06);
+      border-color: var(--border2);
+      color: var(--accent);
+    }
+
+    /* Pick cards */
+    .pick-card {
+      background: var(--bg2);
+      border: 0.5px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 8px;
+      transition: border-color 0.15s;
+    }
+
+    .pick-card:hover { border-color: var(--border2); }
+    .pick-card.win { border-left: 2px solid var(--green); }
+    .pick-card.loss { border-left: 2px solid var(--red); }
+    .pick-card.pendiente { border-left: 2px solid var(--amber); }
+
+    .pick-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .pick-partido {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--accent);
+    }
+
+    .pick-meta {
+      font-size: 11px;
+      color: var(--text3);
+      font-family: var(--mono);
+      margin-top: 3px;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-family: var(--mono);
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .badge-win { background: var(--green-bg); color: var(--green); }
+    .badge-loss { background: var(--red-bg); color: var(--red); }
+    .badge-pendiente { background: var(--amber-bg); color: var(--amber); }
+    .badge-void { background: rgba(255,255,255,0.05); color: var(--text2); }
+
+    .pick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 6px 12px;
+    }
+
+    .pick-field {
+      font-size: 11px;
+      color: var(--text3);
+      font-family: var(--mono);
+    }
+
+    .pick-field span {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .pick-field span.green { color: var(--green); }
+    .pick-field span.red { color: var(--red); }
+
+    /* States */
+    .state-msg {
+      text-align: center;
+      padding: 3rem;
+      color: var(--text3);
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+
+    .divider {
+      border: none;
+      border-top: 0.5px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="header-left">
+      <h1>Sharp Bettor NBA</h1>
+      <p>4 AI Council · GPT-4o · Grok-3 · Claude · Haiku</p>
+    </div>
+    <div class="header-right" id="last-update">—</div>
+  </div>
+
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label">Picks</div>
+      <div class="metric-value" id="m-total">—</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Win rate</div>
+      <div class="metric-value" id="m-wr">—</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">ROI</div>
+      <div class="metric-value" id="m-roi">—</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Unidades</div>
+      <div class="metric-value" id="m-units">—</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">EV prom</div>
+      <div class="metric-value" id="m-ev">—</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Rendimiento acumulado</div>
+    <div class="chart-wrap">
+      <div class="chart-container">
+        <canvas id="chartROI"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="picks-header">
+    <div class="section-title" style="margin-bottom:0">Historial de picks</div>
+    <div class="filters">
+      <button class="filter-btn active" onclick="filterPicks('all', this)">Todos</button>
+      <button class="filter-btn" onclick="filterPicks('Win', this)">Win</button>
+      <button class="filter-btn" onclick="filterPicks('Loss', this)">Loss</button>
+      <button class="filter-btn" onclick="filterPicks('Pendiente', this)">Pendiente</button>
+    </div>
+  </div>
+
+  <div id="picks-list">
+    <div class="state-msg">Cargando picks...</div>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+  const TOKEN = 'O6ZLlTU1BuhH1C3qxt5hFuxXksCJ9zw3';
+  const TABLE_ID = '898313';
+  const API = `https://api.baserow.io/api/database/rows/table/${TABLE_ID}/?user_field_names=true&size=100&order_by=-fecha`;
+
+  let allPicks = [];
+  let chartInstance = null;
+
+  async function loadData() {
+    try {
+      const res = await fetch(API, { headers: { Authorization: `Token ${TOKEN}` } });
+      const data = await res.json();
+      allPicks = data.results || [];
+      renderAll();
+      const now = new Date().toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
+      document.getElementById('last-update').textContent = now;
+    } catch(e) {
+      document.getElementById('picks-list').innerHTML = '<div class="state-msg">Error conectando con Baserow</div>';
+    }
+  }
+
+  function renderAll() {
+    renderMetrics(allPicks);
+    renderChart(allPicks);
+    renderPicks(allPicks);
+  }
+
+  function renderMetrics(picks) {
+    const cerrados = picks.filter(p => p.resultado === 'Win' || p.resultado === 'Loss');
+    const wins = picks.filter(p => p.resultado === 'Win').length;
+    const wr = cerrados.length ? ((wins / cerrados.length) * 100).toFixed(1) + '%' : '—';
+    const units = picks.reduce((s, p) => s + (parseFloat(p.ganancia_unidades) || 0), 0);
+    const totalStake = cerrados.reduce((s, p) => s + (parseFloat(p.stake) || 0), 0);
+    const roi = totalStake ? ((units / totalStake) * 100).toFixed(1) + '%' : '—';
+    const evProm = picks.length ? (picks.reduce((s, p) => s + (parseFloat(p.ev_estimado) || 0), 0) / picks.length).toFixed(1) + '%' : '—';
+
+    document.getElementById('m-total').textContent = picks.length;
+    document.getElementById('m-wr').textContent = wr;
+    document.getElementById('m-roi').textContent = roi === '—' ? '—' : (parseFloat(roi) >= 0 ? '+' : '') + roi;
+    document.getElementById('m-units').textContent = (units >= 0 ? '+' : '') + units.toFixed(2) + 'u';
+    document.getElementById('m-ev').textContent = evProm === '—' ? '—' : '+' + evProm;
+
+    const roiEl = document.getElementById('m-roi');
+    const unitsEl = document.getElementById('m-units');
+    if (roi !== '—') roiEl.className = 'metric-value ' + (parseFloat(roi) >= 0 ? 'green' : 'red');
+    if (units !== 0) unitsEl.className = 'metric-value ' + (units >= 0 ? 'green' : 'red');
+  }
+
+  function renderChart(picks) {
+    const cerrados = [...picks].filter(p => p.resultado === 'Win' || p.resultado === 'Loss').reverse();
+    if (!cerrados.length) return;
+
+    const labels = cerrados.map((_, i) => 'P' + (i + 1));
+    let acum = 0;
+    const data = cerrados.map(p => { acum += parseFloat(p.ganancia_unidades) || 0; return parseFloat(acum.toFixed(2)); });
+    const isPos = data[data.length - 1] >= 0;
+    const lineColor = isPos ? '#4ade80' : '#f87171';
+    const fillColor = isPos ? 'rgba(74,222,128,0.06)' : 'rgba(248,113,113,0.06)';
+
+    if (chartInstance) chartInstance.destroy();
+    chartInstance = new Chart(document.getElementById('chartROI'), {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [{
+          data,
+          borderColor: lineColor,
+          backgroundColor: fillColor,
+          fill: true,
+          tension: 0.35,
+          pointRadius: 4,
+          pointBackgroundColor: lineColor,
+          pointBorderColor: '#111',
+          pointBorderWidth: 1.5,
+          borderWidth: 1.5,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: {
+          backgroundColor: '#1a1a1a',
+          borderColor: 'rgba(255,255,255,0.1)',
+          borderWidth: 0.5,
+          titleColor: '#888',
+          bodyColor: '#f0f0f0',
+          callbacks: { label: ctx => (ctx.parsed.y >= 0 ? '+' : '') + ctx.parsed.y.toFixed(2) + 'u' }
+        }},
+        scales: {
+          x: { grid: { display: false }, ticks: { color: '#555', font: { family: 'DM Mono', size: 10 } }, border: { color: 'rgba(255,255,255,0.08)' } },
+          y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#555', font: { family: 'DM Mono', size: 10 }, callback: v => (v >= 0 ? '+' : '') + v + 'u' }, border: { display: false } }
+        }
+      }
+    });
+  }
+
+  function renderPicks(picks) {
+    if (!picks.length) {
+      document.getElementById('picks-list').innerHTML = '<div class="state-msg">No hay picks registrados</div>';
+      return;
+    }
+
+    document.getElementById('picks-list').innerHTML = picks.map(p => {
+      const res = p.resultado || 'Pendiente';
+      const cardClass = { Win: 'win', Loss: 'loss', Pendiente: 'pendiente', Void: '' }[res] || 'pendiente';
+      const badgeClass = { Win: 'badge-win', Loss: 'badge-loss', Pendiente: 'badge-pendiente', Void: 'badge-void' }[res] || 'badge-pendiente';
+      const gan = p.ganancia_unidades !== undefined ? (parseFloat(p.ganancia_unidades) >= 0 ? '+' : '') + parseFloat(p.ganancia_unidades).toFixed(2) + 'u' : '—';
+      const ganClass = parseFloat(p.ganancia_unidades) >= 0 ? 'green' : 'red';
+      const wpL = p.win_prob_local ? parseFloat(p.win_prob_local).toFixed(1) + '%' : '—';
+      const wpV = p.win_prob_visitante ? parseFloat(p.win_prob_visitante).toFixed(1) + '%' : '—';
+
+      return `
+        <div class="pick-card ${cardClass}">
+          <div class="pick-top">
+            <div>
+              <div class="pick-partido">${p.partido || '—'}</div>
+              <div class="pick-meta">${p.fecha || ''} · ${p.mercado || ''}</div>
+            </div>
+            <span class="badge ${badgeClass}">${res}</span>
+          </div>
+          <div class="pick-grid">
+            <div class="pick-field">Selección <span>${p.seleccion || '—'}</span></div>
+            <div class="pick-field">Cuota <span>${p.cuota || '—'}</span></div>
+            <div class="pick-field">EV <span>+${p.ev_estimado || '—'}%</span></div>
+            <div class="pick-field">Stake <span>${p.stake || '—'}/5</span></div>
+            <div class="pick-field">Consenso <span>${p.consenso_ias || '—'}</span></div>
+            <div class="pick-field">Confianza <span>${p.confianza || '—'}/10</span></div>
+            <div class="pick-field">Win prob L <span>${wpL}</span></div>
+            <div class="pick-field">Win prob V <span>${wpV}</span></div>
+            <div class="pick-field">Coherencia <span>${p.coherencia || '—'}</span></div>
+            <div class="pick-field">Ganancia <span class="${ganClass}">${gan}</span></div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function filterPicks(filter, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const filtered = filter === 'all' ? allPicks : allPicks.filter(p => (p.resultado || 'Pendiente') === filter);
+    renderPicks(filtered);
+  }
+
+  loadData();
+  setInterval(loadData, 60000);
+</script>
+</body>
+</html>
